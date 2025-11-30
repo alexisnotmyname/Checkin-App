@@ -1,0 +1,16 @@
+CREATE TABLE CheckInEntity (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    lat REAL NOT NULL,
+    lon REAL NOT NULL,
+    address TEXT NOT NULL,
+    checkin_time INTEGER NOT NULL,
+    notes TEXT NOT NULL
+);
+
+insertCheckIn:
+INSERT INTO CheckInEntity(lat, lon, address, checkin_time, notes)
+VALUES (?, ?, ?, ?, ?);
+
+selectAllCheckIns:
+SELECT * FROM CheckInEntity
+ORDER BY checkin_time DESC;

@@ -1,0 +1,56 @@
+package ph.com.alexcr.checkin.data.provider
+
+import android.Manifest
+import android.annotation.SuppressLint
+import android.content.Context
+import android.content.pm.PackageManager
+import android.location.Location
+import android.util.Log
+import androidx.core.app.ActivityCompat
+import com.google.android.gms.location.FusedLocationProviderClient
+import com.google.android.gms.location.LocationServices
+import com.google.android.gms.location.Priority
+import com.google.android.gms.tasks.CancellationTokenSource
+import kotlinx.coroutines.tasks.await
+
+class LocationProvider(
+    private val context: Context
+) {
+    private val fusedLocationProviderClient: FusedLocationProviderClient =
+        LocationServices.getFusedLocationProviderClient(context)
+
+    @SuppressLint("MissingPermission")
+    suspend fun getLastUserLocation(): Location? {
+        Log.i("LocationProvider", "getLastUserLocation")
+        return if (areLocationPermissionsGranted()) {
+            // Retrieve the last known location
+            fusedLocationProviderClient.lastLocation.await()
+        } else null
+    }
+
+    @SuppressLint("MissingPermission")
+    suspend fun getCurrentLocation(priority: Boolean = true): Location? {
+        Log.i("LocationProvider", "getCurrentLocation")
+        // Determine the accuracy priority based on the 'priority' parameter
+        val accuracy = if (priority) Priority.PRIORITY_HIGH_ACCURACY
+        else Priority.PRIORITY_BALANCED_POWER_ACCURACY
+
+        // Check if location permissions are granted
+        return if (areLocationPermissionsGranted()) {
+            // Retrieve the current location asynchronously
+            fusedLocationProviderClient.getCurrentLocation(
+                accuracy, CancellationTokenSource().token,
+            ).await()
+        } else null
+    }
+
+
+    private fun areLocationPermissionsGranted(): Boolean {
+        return (ActivityCompat.checkSelfPermission(
+            context, Manifest.permission.ACCESS_FINE_LOCATION
+        ) == PackageManager.PERMISSION_GRANTED &&
+                ActivityCompat.checkSelfPermission(
+                    context, Manifest.permission.ACCESS_COARSE_LOCATION
+                ) == PackageManager.PERMISSION_GRANTED)
+    }
+}

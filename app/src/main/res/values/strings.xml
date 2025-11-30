@@ -1,0 +1,5 @@
+<resources>
+    <string name="app_name">Checkin</string>
+    <string name="checkin">Check-in</string>
+    <string name="checkin_history">History</string>
+</resources>
